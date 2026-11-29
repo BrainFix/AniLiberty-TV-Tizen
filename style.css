@@ -483,45 +483,6 @@ main#scrollMain {
 }
 @keyframes sync-turn { to { transform: rotate(360deg); } }
 
-/* OLED idle protection: no static menus or bright backgrounds, only a dim, drifting brand. */
-#oledProtector {
-  position: fixed;
-  z-index: 2147483645;
-  top: 0; right: 0; bottom: 0; left: 0;
-  width: 100vw; height: 100vh;
-  overflow: hidden;
-  background: #000;
-  pointer-events: auto;
-}
-.oled-protector-logo {
-  position: absolute;
-  top: 9%; left: 7%;
-  color: rgba(202,211,229,.28);
-  font: bold 2.3rem Arial, sans-serif;
-  line-height: 1.2;
-  letter-spacing: .015em;
-  white-space: nowrap;
-  pointer-events: none;
-  animation: oled-logo-drift 135s linear infinite;
-  -webkit-animation: oled-logo-drift 135s linear infinite;
-  will-change: transform;
-}
-.oled-protector-logo span { color: rgba(141,154,255,.38); }
-@keyframes oled-logo-drift {
-   0%, 100% { transform: translate3d(0,0,0); }
-   25% { transform: translate3d(54vw,12vh,0); }
-   50% { transform: translate3d(41vw,67vh,0); }
-   75% { transform: translate3d(4vw,57vh,0); }
-}
-@-webkit-keyframes oled-logo-drift {
-   0%, 100% { -webkit-transform: translate3d(0,0,0); }
-   25% { -webkit-transform: translate3d(54vw,12vh,0); }
-   50% { -webkit-transform: translate3d(41vw,67vh,0); }
-   75% { -webkit-transform: translate3d(4vw,57vh,0); }
-}
-
-
-
 body.video-playing { background: transparent !important; }
 body.video-playing header,
 body.video-playing main#scrollMain,

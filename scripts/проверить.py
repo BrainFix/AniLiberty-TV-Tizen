@@ -17,8 +17,8 @@ sources={
     "sync-icons/receiving.svg", "sync-icons/sending.svg", "sync-icons/synced.svg",
     "sync-icons/waiting.svg",
 }
-if version!="1.0.7":
-    raise SystemExit("Неверная версия: ожидается 1.0.7")
+if version!="1.0.8":
+    raise SystemExit("Неверная версия: ожидается 1.0.8")
 if xml.attrib.get("id")!="http://local.example/aniliberty7r4m9w":
     raise SystemExit("Неверный Widget ID")
 app=xml.find("{http://tizen.org/ns/widgets}application")
@@ -34,12 +34,15 @@ with ZipFile(wgt) as archive:
             raise SystemExit(f"Несовпадение исходников и WGT: {name}")
     html=archive.read("index.html")
     js=archive.read("app.js")
-    for s in (b"card-layout.css", b"card-layout.js", b'sync-icons/guest.svg',b'id="oledProtector"'):
+    for s in (b"card-layout.css", b"card-layout.js", b'sync-icons/guest.svg'):
         if s not in html:
             raise SystemExit(f"Отсутствует подключение {s!r}")
-    for s in (b"var OLED_IDLE_MS=300000;",b"STARTUP_MIN_DISPLAY_MS=4000;",b"setSamsungScreenSaver"):
+    for s in (b"STARTUP_MIN_DISPLAY_MS=4000;",b"setSamsungScreenSaver"):
         if s not in js:
             raise SystemExit(f"Неверная настройка: {s!r}")
+    for marker in (b"oledProtector", b"OLED_IDLE_MS", b"scheduleOledIdle"):
+        if marker in html or marker in js or marker in archive.read("style.css"):
+            raise SystemExit(f"Остался код встроенной заставки: {marker!r}")
     if any(name.startswith(("author-signature","signature")) for name in archive.namelist()):
         raise SystemExit("Неожиданная подпись в неподписанном WGT")
 print("Проверка пройдена.")
