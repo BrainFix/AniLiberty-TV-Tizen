@@ -55,7 +55,7 @@ function resetAccountRuntime(){
  ++historyFetchId;++quickHistoryRequestId;++checkGeneration;++favoriteReadVersion;++favoriteListSerial;++releaseLoadToken;
  releaseLoading=false;historyLoading=false;quickHistoryInFlight=false;checkRunning=false;checkQueue=[];
  favoriteReadPending=false;favoriteReadCallbacks=[];favoriteSyncBusy=false;syncInFlight=false;
- favoriteIssues=Object.create(null);favoriteDiagnostics=[];clearFavoriteVerifyTimers();
+ favoriteIssues=Object.create(null);clearFavoriteVerifyTimers();
  surfaceTimecodesLoading=false;surfaceTimecodesQueued=false;
  syncActiveReads=0;syncActiveWrites=0;syncReadErrors={timecodes:'',history:'',favorites:''};syncValidationErrors={timecodes:'',history:''};
  syncManualActive=false;syncManualPhase='';syncLastFullSuccessAt=0;syncLastFullAttemptAt=0;
@@ -396,15 +396,9 @@ var favoriteReadError='',favoriteLastReadAt=0;
 var favoriteWrites=Object.create(null),favoriteWriteSerial=0,favoriteSyncBusy=false,favoriteSyncError='';
 var favoriteListBusy=false,favoriteListSerial=0,favoriteListComplete=false,favoriteBootstrapDone=false,favoriteStartupWaiting=false;
 var favoriteServerRevision=0;
-var favoriteIssues=Object.create(null),favoriteDiagnostics=[],favoriteVerifyTimers=[];
+var favoriteIssues=Object.create(null),favoriteVerifyTimers=[];
 var FAVORITE_VERIFY_DELAYS=[0,500,1500];
 function clearFavoriteVerifyTimers(){favoriteVerifyTimers.forEach(function(t){clearTimeout(t);});favoriteVerifyTimers=[];}
-function favoriteDiagnostic(id,message){
- favoriteDiagnostics.push(new Date().toLocaleTimeString()+' · #'+id+' · '+message);
- if(favoriteDiagnostics.length>30)favoriteDiagnostics.shift();
- var el=document.getElementById('favoriteDiagnostics');
- if(el)el.textContent=favoriteDiagnostics.slice(-4).join('\n');
-}
 function updateFavoriteIssueSummary(){
  var keys=Object.keys(favoriteIssues);
  favoriteSyncError=keys.length?'Тайтл #'+keys[0]+': '+favoriteIssues[keys[0]].message+(keys.length>1?' (ещё '+(keys.length-1)+')':''):'';
@@ -429,7 +423,7 @@ function loadFavoriteState(){
  favoriteIds=Object.create(null);favoriteTitles=Object.create(null);favoriteWrites=Object.create(null);
  favoriteLoaded=false;favoriteListComplete=false;favoriteReadPending=false;favoriteReadCallbacks=[];
  favoriteWriteSerial=0;favoriteSyncBusy=false;favoriteSyncError='';favoriteServerRevision=0;
- favoriteIssues=Object.create(null);favoriteDiagnostics=[];clearFavoriteVerifyTimers();
+ favoriteIssues=Object.create(null);clearFavoriteVerifyTimers();
  favoriteReadError='';favoriteLastReadAt=0;
  if(!token)return;
  try{var saved=JSON.parse(localStorage.getItem(favoriteKey())||'{}');
@@ -456,7 +450,7 @@ function publishFavoriteIds(next){
  // A read must not replace the baseline of an in-flight mutation.
  Object.keys(favoriteWrites).forEach(function(id){if(favoriteIds[id])next[id]=true;else delete next[id];});
  Object.keys(favoriteIssues).forEach(function(id){
-  if(!favoriteWrites[id]&&!!next[id]===favoriteIssues[id].desired){delete favoriteIssues[id];favoriteDiagnostic(id,'Подтверждено при обновлении');}
+  if(!favoriteWrites[id]&&!!next[id]===favoriteIssues[id].desired){delete favoriteIssues[id];}
  });
  favoriteIds=next;favoriteLoaded=true;favoriteReadError='';favoriteLastReadAt=Date.now();
  updateFavoriteIssueSummary();persistFavoriteState();refreshReleaseFavorite();if(screenName==='favorites')renderFavorites(true);
@@ -491,10 +485,10 @@ function sendFavoriteChange(id,desired,serial,account,sessionEpoch){
   var error=lastObserved===null?(lastError||writeError||'Состояние на сайте не подтверждено'):'Сайт не подтвердил изменение';
   if(ok||lastObserved!==null){if(ok?desired:lastObserved)favoriteIds[id]=true;else delete favoriteIds[id];}
   delete favoriteWrites[id];favoriteSyncBusy=Object.keys(favoriteWrites).length>0;++favoriteServerRevision;
-  if(ok){delete favoriteIssues[id];favoriteDiagnostic(id,'Изменение подтверждено');}
+  if(ok){delete favoriteIssues[id];}
   else{
    favoriteIssues[id]={desired:desired,message:error};
-   favoriteDiagnostic(id,'Не подтверждено: '+error);logError('Избранное: проверка #'+id,error);
+   logError('Избранное: проверка #'+id,error);
   }
   updateFavoriteIssueSummary();persistFavoriteState();refreshReleaseFavorite();if(screenName==='favorites')renderFavorites(true);
   if(!ok)msg('Избранное: изменение не подтверждено сайтом');updateIndicator();
@@ -516,14 +510,14 @@ function sendFavoriteChange(id,desired,serial,account,sessionEpoch){
   else{var t=setTimeout(function(){var i=favoriteVerifyTimers.indexOf(t);if(i>=0)favoriteVerifyTimers.splice(i,1);run();},FAVORITE_VERIFY_DELAYS[n]);favoriteVerifyTimers.push(t);}
  }
  function retry(){
-  favoriteDiagnostic(id,'Проверка '+attempt+'/3: '+lastError);
+  
   if(attempt<FAVORITE_VERIFY_DELAYS.length)verify();else settle(false);
  }
- favoriteDiagnostic(id,desired?'Добавление: отправка':'Удаление: отправка');
+ 
  authRequest('/accounts/users/me/favorites',desired?'POST':'DELETE',[{release_id:Number(id)}],function(){
-  if(!valid())return;favoriteDiagnostic(id,'Запись принята, проверяем');verify();
+  if(!valid())return;verify();
  },function(err){
-  if(!valid())return;writeError=String(err);favoriteDiagnostic(id,'Ошибка записи: '+writeError+'; проверяем');verify();
+  if(!valid())return;writeError=String(err);verify();
  });
 }
 function rememberFavoriteTitle(r){if(!r||r.id==null)return;var id=String(r.id);
@@ -1048,6 +1042,7 @@ function refreshVisibleEpisodeTiles(){
  if(screenName!=='release'||!current||playing)return;
  var g=titleGroup(current),tiles=detail.querySelectorAll('.episode-tile');
  Array.prototype.forEach.call(tiles,function(tile){if(tile._titleEpisode)syncEpisodeTile(tile,current,tile._titleEpisode,g);});
+ altRefreshBackground(current);
 }
 function seriesWord(n){var m=n%100;if(m>=11&&m<=14)return 'серий';m=n%10;return m===1?'серия':m>=2&&m<=4?'серии':'серий';}
 function updateTitleCard(b,r){
@@ -1555,7 +1550,7 @@ function wireAccountNavigation(){
   if(i+1<items.length)b.setAttribute('data-nav-down',focusId(items[i+1]));
  });
 }
-function appVersion(){try{if(window.tizen&&tizen.application){var info=tizen.application.getAppInfo();if(info&&info.version)return String(info.version);}}catch(e){}return '1.0.8';}
+function appVersion(){try{if(window.tizen&&tizen.application){var info=tizen.application.getAppInfo();if(info&&info.version)return String(info.version);}}catch(e){}return '1.0.9';}
 
 
 function showAccount(preferredFocusId){
@@ -1572,10 +1567,6 @@ function showAccount(preferredFocusId){
  var last=node('p','account-sync-last');last.id='accountSyncLast';accountRight.appendChild(last);
  var rows=[['История просмотров','accountSyncHistory'],['Таймкоды серий','accountSyncTimecodes'],['Избранное','accountSyncFavorites'],['Ожидает отправки','accountSyncPending'],['Ждёт проверки сайта','accountSyncConfirming']];
  rows.forEach(function(item){var line=node('div','account-sync-detail-row');line.appendChild(node('span','account-sync-label',item[0]));var val=node('span','account-sync-value');val.id=item[1];line.appendChild(val);accountRight.appendChild(line);});
- if(token){
-  var diag=node('p','account-note',favoriteDiagnostics.slice(-4).join('\n'));diag.id='favoriteDiagnostics';diag.style.whiteSpace='pre-line';
-  accountRight.appendChild(node('h3','account-heading','Диагностика избранного'));accountRight.appendChild(diag);
- }
  accountLayout.appendChild(accountLeft);accountLayout.appendChild(accountRight);detail.appendChild(accountLayout);
  if(token){
   accountLeft.appendChild(node('p','account-intro','Вы вошли в аккаунт. Здесь можно обновить историю просмотров и управлять данными на телевизоре.'));
@@ -1879,12 +1870,69 @@ function refreshReleasePrimary(){
   var first=detail.querySelector('.episode-tile');if(first)focusWithoutBrowserScroll(first);
  }
 }
+function altCount(r){var full=titleEpisodeData(r)||r;var n=episodeList(full).length;if(n)return n;var q=Number(r&&r.episodes_total);return isFinite(q)&&q>0?q:0;}
+function altRating(r){var x=r&&(r.rating_average!=null?r.rating_average:r.average_rating);if(x==null||x==='')return '';var n=Number(x);return isFinite(n)&&n>0&&n<=10?n.toFixed(1).replace('.',','):'';}
+function altText(x){return typeof x==='string'?x:x&&typeof x==='object'?(x.description||x.name||x.value||''):'';}
+function altBackgroundCovers(r){
+ var result=[];
+ arr(r&&r.background_covers).forEach(function(cover){
+  imageCandidates({poster:cover}).forEach(function(url){if(result.indexOf(url)<0)result.push(url);});
+ });
+ return result;
+}
+function altEpisodeBackground(r){
+ var eps=episodeList(r).slice().sort(function(a,b){return epNum(a)-epNum(b);});
+ if(!eps.length)return [];
+ var g=titleGroup(r),chosen=eps[eps.length-1];
+ for(var i=0;i<eps.length;i++)if(!titleEpisodeRecord(r,eps[i],g).watched){chosen=eps[i];break;}
+ var urls=episodePreviewCandidates(chosen);
+ if(urls.length)return urls;
+ // If the preferred episode has no frame, search from the end to the beginning.
+ for(var j=eps.length-1;j>=0;j--){urls=episodePreviewCandidates(eps[j]);if(urls.length)return urls;}
+ return [];
+}
+function altLoadBackground(bg,r){
+ var covers=altBackgroundCovers(r),frames=altEpisodeBackground(r);
+ var urls=covers.slice();frames.forEach(function(u){if(urls.indexOf(u)<0)urls.push(u);});
+ var key=JSON.stringify(urls);
+ if(bg._altBackgroundKey===key)return;
+ // A successfully loaded official cover remains valid even if the watch state changes.
+ if(bg._altBackgroundLoaded&&covers.indexOf(bg._altBackgroundLoaded)>=0){bg._altBackgroundKey=key;return;}
+ bg._altBackgroundKey=key;bg._altBackgroundLoaded='';
+ if(bg._altBackgroundCancel)bg._altBackgroundCancel();
+ bg.innerHTML='';
+ var index=0,cancelled=false,timer=null,active=null;
+ function clearAttempt(){clearTimeout(timer);timer=null;if(active){active.onload=null;active.onerror=null;}active=null;}
+ bg._altBackgroundCancel=function(){cancelled=true;clearAttempt();};
+ function next(){
+  clearAttempt();
+  if(cancelled||index>=urls.length)return;
+  var url=urls[index++],img=node('img','');active=img;img.alt='';
+  function failed(){if(cancelled||active!==img)return;if(!bg.isConnected){clearAttempt();return;}next();}
+  img.onload=function(){
+   if(cancelled||active!==img)return;
+   if(!bg.isConnected){clearAttempt();return;}
+   if(!img.naturalWidth||!img.naturalHeight){failed();return;}
+   clearAttempt();bg._altBackgroundLoaded=url;bg.appendChild(img);
+  };
+  img.onerror=failed;timer=setTimeout(failed,6000);img.src=url;
+ }
+ next();
+}
+function altRefreshBackground(r){var bg=detail.querySelector('.alt-hero-bg');if(bg)altLoadBackground(bg,r);}
+function altHero(r){
+ var hero=node('div','alt-hero'),bg=node('div','alt-hero-bg'),poster=node('div','alt-hero-poster'),info=node('div','alt-hero-info');
+ hero.appendChild(bg);attachArtwork(poster,imageCandidates(r),'Нет обложки',true,title(r));hero.appendChild(poster);hero.appendChild(info);
+ return {hero:hero,info:info};
+}
+function altMeta(r){var g=arr(r.genres).map(function(x){return altText(x);}).filter(Boolean).slice(0,4).join(', ');var rating=altRating(r),n=altCount(r);return [rating?'★ '+rating:'',r.year||'',altText(r.type),g,n?n+' '+seriesWord(n):''].filter(Boolean).join('  ·  ');}
+
 function showRelease(r){
  current=r;
  if(r&&r.id&&episodeList(r).length)cacheTitleEpisodes(r);
  clear();setScreen('release');grid.hidden=true;detail.hidden=false;
  msg('Выбери серию или продолжи просмотр');
- detail.appendChild(node('h1','',title(r)));
+ var alt=altHero(r);detail.appendChild(alt.hero);altRefreshBackground(r);alt.info.appendChild(node('h1','',title(r)));var meta=altMeta(r);if(meta)alt.info.appendChild(node('div','alt-meta',meta));
  var d=r.description||'';if(typeof d==='object')d=d.plain||d.html||'';
  var descriptionText=String(d).replace(/<[^>]*>/g,'');
  var descriptionPreview=node('p','release-description');descriptionPreview.id='releaseDescription';
@@ -1894,7 +1942,7 @@ function showRelease(r){
  var descriptionMore=assignFocus(node('button','release-description-more','Подробнее ›'),'release-description-expand');
  descriptionMore.id='releaseDescriptionExpand';descriptionMore.onclick=function(){openDescriptionDialog(title(r),descriptionText);};
  descriptionEnding.appendChild(descriptionMore);descriptionPreview.appendChild(descriptionTextNode);descriptionPreview.appendChild(descriptionEnding);
- descriptionPreview._fullDescription=descriptionText;detail.appendChild(descriptionPreview);
+ descriptionPreview._fullDescription=descriptionText;alt.info.appendChild(descriptionPreview);
  var actions=node('div','release-actions release-title-actions');
  var primary=assignFocus(node('button','release-primary',''),'release-primary');primary.id='releasePrimary';
  primary.onclick=function(){if(primary._playEpisode)play(primary._playEpisode,current,focusId(primary));};
@@ -1903,7 +1951,7 @@ function showRelease(r){
  fav.onclick=function(){toggleFavorite(current);};actions.appendChild(fav);
  var related=assignFocus(node('button','release-related','Связанные'),'release-related');
  related.id='releaseRelated';related.hidden=true;related.disabled=true;related.onclick=openRelated;
- actions.appendChild(related);detail.appendChild(actions);refreshReleaseFavorite();refreshReleaseRelatedButton();
+ actions.appendChild(related);alt.info.appendChild(actions);refreshReleaseFavorite();refreshReleaseRelatedButton();
  detail.appendChild(node('h2','release-episodes-heading','Серии'));
  var wrap=node('div','episodes'),eps=episodeList(r).slice().sort(function(a,b){return epNum(a)-epNum(b);}),g=titleGroup(r);
  eps.forEach(function(ep,i){
@@ -2338,7 +2386,7 @@ function ensureFocusVisible(el,immediate){
     if(topTiles[i]===el){topEpisode=true;break;}
    }
   }
-  if(topControl||topEpisode){scrollFocusTo(main,0,!!immediate);return;}
+  if((topControl||topEpisode)&&el.getBoundingClientRect().bottom-main.getBoundingClientRect().top+main.scrollTop<=main.clientHeight-8){scrollFocusTo(main,0,!!immediate);return;}
  }
  if(immediate)cancelFocusScroll();
  var r=el.getBoundingClientRect(),box=main.getBoundingClientRect();
@@ -2349,7 +2397,7 @@ function ensureFocusVisible(el,immediate){
  if(top<target+margin)target=top-margin;
  else if(bottom>target+viewHeight-margin)target=bottom-viewHeight+margin;
  var first=main.querySelector('.episode-tile, #grid .card');
- if(first===el)target=0;
+ if(first===el&&(screenName!=='release'||bottom<=viewHeight-8))target=0;
  scrollFocusTo(main,target,!!immediate);
 }
 

@@ -49,3 +49,30 @@
   margin: 0 !important;
   padding: 0 !important;
 }
+
+
+/* Release information header. */
+.alt-hero { position:relative; display:flex; align-items:stretch; padding:.7rem 0 1rem; overflow:visible; isolation:isolate; }
+.alt-hero-bg { position:absolute; top:-1.5rem; bottom:0; right:-2.5rem; width:78%; overflow:hidden; pointer-events:none; z-index:-1; }
+.alt-hero-bg img { width:100%; height:100%; object-fit:cover; object-position:center; opacity:.72; }
+.alt-hero-bg:after { content:''; position:absolute; top:0; left:0; right:0; bottom:0; background:linear-gradient(to right,#10131b 0%,rgba(16,19,27,.95) 20%,rgba(16,19,27,.55) 58%,rgba(16,19,27,.15) 100%),linear-gradient(to top,#10131b 0%,transparent 70%); }
+.alt-hero-poster { position:relative; align-self:flex-end; flex:0 0 15rem; width:15rem; height:22.5rem; overflow:hidden; border-radius:1rem; background:#191f2c; margin-right:2rem; }
+.alt-hero-poster img.artwork-image { width:100%!important;height:100%!important;object-fit:cover!important;margin:0!important; }
+.alt-hero-info { min-width:0; flex:1; position:relative; display:flex; flex-direction:column; min-height:22.5rem; }
+#detail .alt-hero h1 { font-size:2.65rem; line-height:1.12; margin:0 0 .6rem; overflow-wrap:break-word; }
+.alt-meta { font-size:1.22rem; color:#a4acbb; margin-bottom:.7rem; line-height:1.35; }
+#detail .alt-hero .release-description { margin:.6rem 0 .75rem; font-size:1.5rem; line-height:1.4; color:#f5f6fa; text-align:left; max-width:65rem; }
+.alt-hero .release-actions { margin:auto 0 0; }
+.alt-hero-bg:after { background:linear-gradient(to right,#10131b 0%,rgba(16,19,27,.97) 20%,rgba(16,19,27,.78) 58%,rgba(16,19,27,.32) 100%),linear-gradient(to top,#10131b 0%,transparent 75%); }
+.alt-hero-poster .poster-fallback { position:absolute; top:50%; left:0; right:0; transform:translateY(-50%); padding:.5rem; text-align:center; color:#f5f6fa; font-size:1rem; }
+/* Keep the three release action buttons identical in both dimensions. */
+.alt-hero .release-title-actions { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.alt-hero .release-title-actions button { width:100%; height:3.875rem; min-height:3.875rem; }
+@media(max-width:1366px){
+ .alt-hero-info{min-height:16.5rem;}
+ .alt-hero-poster{flex-basis:11rem;width:11rem;height:16.5rem;margin-right:1.25rem;}
+ #detail .alt-hero h1{font-size:2.1rem;}
+ #detail .alt-hero .release-description{font-size:1.2rem;}
+ .alt-meta{font-size:1rem;}
+ .alt-hero .release-title-actions button{font-size:1.05rem;padding:.45rem .3rem;}
+}
