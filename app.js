@@ -1550,7 +1550,7 @@ function wireAccountNavigation(){
   if(i+1<items.length)b.setAttribute('data-nav-down',focusId(items[i+1]));
  });
 }
-function appVersion(){try{if(window.tizen&&tizen.application){var info=tizen.application.getAppInfo();if(info&&info.version)return String(info.version);}}catch(e){}return '1.0.9';}
+function appVersion(){try{if(window.tizen&&tizen.application){var info=tizen.application.getAppInfo();if(info&&info.version)return String(info.version);}}catch(e){}return '1.1.0';}
 
 
 function showAccount(preferredFocusId){
@@ -2402,13 +2402,116 @@ function ensureFocusVisible(el,immediate){
 }
 
 
-var navHoldKey=0,navHoldTimer=null,navHoldInterval=null;
+ function releaseEpisodeState(k,active){
+  if(screenName!=='release'||!active||!active.classList.contains('episode-tile'))return null;
+  var wrap=detail.querySelector('.episodes');
+  if(!wrap||!wrap.contains(active))return null;
+  var r=active.getBoundingClientRect();
+  return {wrap:wrap,x:(r.left+r.right)/2,key:k,deferred:false,held:false,origin:active};
+ }
+ function releaseEpisodeNeighbor(state,active){
+  if(!state||!state.wrap.contains(active))return null;
+  var from=active.getBoundingClientRect(),dir=state.key===38?-1:1;
+  var row=Infinity,best=null,bestX=Infinity;
+  var tiles=state.wrap.querySelectorAll('.episode-tile');
+  for(var i=0;i<tiles.length;i++){
+   var b=tiles[i];if(b===active||b.disabled||!b.offsetWidth||!b.offsetHeight)continue;
+   var r=b.getBoundingClientRect(),delta=(r.top-from.top)*dir;
+   if(delta<=2)continue;
+   var dx=Math.abs((r.left+r.right)/2-state.x);
+   if(delta<row-2||(Math.abs(delta-row)<=2&&dx<bestX)){
+    row=delta;best=b;bestX=dx;
+   }
+  }
+  return best;
+ }
+ function episodeHoldValid(state){
+  return screenName==='release'&&!playing&&!loginDialog&&!actionDialog&&!descriptionDialog&&!releaseLoading&&startupSyncDone&&
+   detail.querySelector('.episodes')===state.wrap&&state.wrap.contains(document.activeElement);
+ }
+ function releaseEpisodePageTarget(state,active,main){
+  if(!state||!main||!state.wrap.contains(active))return null;
+  var from=active.getBoundingClientRect(),dir=state.key===38?-1:1;
+  var step=Math.max(120,main.clientHeight-110),best=null,bestDistance=Infinity,bestX=Infinity;
+  var tiles=state.wrap.querySelectorAll('.episode-tile');
+  for(var i=0;i<tiles.length;i++){
+   var b=tiles[i];if(b===active||b.disabled||!b.offsetWidth||!b.offsetHeight)continue;
+   var r=b.getBoundingClientRect(),delta=(r.top-from.top)*dir;
+   if(delta<=2)continue;
+   var distance=Math.abs(delta-step),dx=Math.abs((r.left+r.right)/2-state.x);
+   if(distance<bestDistance-2||(Math.abs(distance-bestDistance)<=2&&dx<bestX)){
+    best=b;bestDistance=distance;bestX=dx;
+   }
+  }
+  return best;
+ }
+ function moveHeldReleaseEpisode(state){
+  if(!episodeHoldValid(state))return;
+  state.held=true;
+  var main=document.getElementById('scrollMain');
+  if(!main)return;
+  var active=document.activeElement,next=releaseEpisodePageTarget(state,active,main);
+  if(next){focusAndReveal(next,true);active=next;}
+  if(state.key===38&&!releaseEpisodeNeighbor(state,active))scrollFocusTo(main,0,true);
+ }
+ function focusNearestReleaseAction(active){
+  var from=active.getBoundingClientRect(),x=(from.left+from.right)/2;
+  var ids=['releasePrimary','releaseFavorite','releaseRelated'],best=null,bestDx=Infinity;
+  for(var i=0;i<ids.length;i++){
+   var b=document.getElementById(ids[i]);
+   if(!b||b.hidden||b.disabled||!b.offsetWidth||!b.offsetHeight)continue;
+   var r=b.getBoundingClientRect(),dx=Math.abs((r.left+r.right)/2-x);
+   if(dx<bestDx){best=b;bestDx=dx;}
+  }
+  if(best)focusAndReveal(best);
+ }
+ function nearestEpisodeFromRelatedSlot(active,els){
+  var wrap=detail.querySelector('.episodes'),row=active.parentElement;
+  if(!wrap||!row)return null;
+  var from=active.getBoundingClientRect(),actionRect=row.getBoundingClientRect();
+  var center=(from.left+from.right)/2;
+  // The three equal-width action columns retain the empty right-hand slot.
+  var slotX=actionRect.right-(from.right-from.left)/2;
+  var tiles=wrap.querySelectorAll('.episode-tile'),firstTop=Infinity,best=null,bestDx=Infinity;
+  for(var i=0;i<tiles.length;i++){
+   var b=tiles[i];if(!b.offsetWidth||!b.offsetHeight)continue;
+   firstTop=Math.min(firstTop,b.getBoundingClientRect().top);
+  }
+  for(var j=0;j<tiles.length;j++){
+   var candidate=tiles[j];if(els.indexOf(candidate)<0)continue;
+   var r=candidate.getBoundingClientRect(),x=(r.left+r.right)/2;
+   if(Math.abs(r.top-firstTop)>2||x<=center+2)continue;
+   var dx=Math.abs(x-slotX);
+   if(dx<bestDx){bestDx=dx;best=candidate;}
+  }
+  return best;
+ }
+ function releaseButtonRoute(active,k,els){
+  var target='';
+  if(active.id==='releaseFavorite'&&k===39)target='releaseRelated';
+  else if(active.id==='releaseDescriptionExpand'){
+   if(k===37)target='releasePrimary';
+   else if(k===40)target='releaseFavorite';
+   else if(k===39)target='releaseRelated';
+  }
+  if(!target)return false;
+  var button=document.getElementById(target);
+  if(button&&els.indexOf(button)>=0)focusAndReveal(button);
+  else if(active.id==='releaseFavorite'&&k===39){
+   var episode=nearestEpisodeFromRelatedSlot(active,els);
+   if(episode)focusAndReveal(episode);
+  }
+  // A hidden/disabled destination must not send focus to an unrelated control.
+  return true;
+ }
+ var navHoldKey=0,navHoldTimer=null,navHoldInterval=null,navHoldEpisode=null;
 function stopNavHold(){
  if(navHoldTimer)clearTimeout(navHoldTimer);
  if(navHoldInterval)clearInterval(navHoldInterval);
- navHoldTimer=null;navHoldInterval=null;navHoldKey=0;
+  navHoldTimer=null;navHoldInterval=null;navHoldKey=0;navHoldEpisode=null;
 }
-function pageMoveFocus(k){
+ function pageMoveFocus(k){
+  if(navHoldEpisode){moveHeldReleaseEpisode(navHoldEpisode);return;}
  if(playing||loginDialog||actionDialog||releaseLoading||!startupSyncDone)return;
  var main=document.getElementById('scrollMain'),active=document.activeElement;
  if(!main||!main.contains(active))return;
@@ -2429,9 +2532,9 @@ function pageMoveFocus(k){
  });
  if(best)focusAndReveal(best,true);
 }
-function armNavHold(k){
+ function armNavHold(k,episodeState){
  if(navHoldKey===k)return;
- stopNavHold();navHoldKey=k;
+  stopNavHold();navHoldKey=k;navHoldEpisode=episodeState||null;
  navHoldTimer=setTimeout(function(){
   navHoldTimer=null;
   if(navHoldKey!==k)return;
@@ -2439,7 +2542,13 @@ function armNavHold(k){
   navHoldInterval=setInterval(function(){if(navHoldKey===k)pageMoveFocus(k);},450);
  },700);
 }
-function key(e){var k=e.keyCode;
+ function finishNavHold(e){
+  if(navHoldKey!==e.keyCode)return;
+  var state=navHoldEpisode,shortUp=state&&state.deferred&&!state.held&&episodeHoldValid(state)&&document.activeElement===state.origin;
+  stopNavHold();
+  if(shortUp)focusNearestReleaseAction(state.origin);
+ }
+ function key(e,skipNavHold){var k=e.keyCode;
  if(k!==38&&k!==40&&navHoldKey)stopNavHold();
  if(descriptionDialog){
   if(k===10009||k===27||k===13){closeDescriptionDialog();e.preventDefault();return;}
@@ -2482,32 +2591,25 @@ function key(e){var k=e.keyCode;
  if(k===37||k===38||k===39||k===40){
 
   if((k===38||k===40)&&navHoldKey===k){e.preventDefault();return;}
-  if((k===38||k===40)&&!actionDialog&&document.getElementById('scrollMain').contains(document.activeElement))armNavHold(k);
+   if(!skipNavHold&&(k===38||k===40)&&!actionDialog&&document.getElementById('scrollMain').contains(document.activeElement)){
+    var episodeState=releaseEpisodeState(k,document.activeElement);
+    armNavHold(k,episodeState);
+    if(episodeState){
+     var nextEpisode=releaseEpisodeNeighbor(episodeState,document.activeElement);
+     if(nextEpisode)focusAndReveal(nextEpisode);
+     else if(k===38)episodeState.deferred=true;
+     e.preventDefault();return;
+    }
+   }
   var els=Array.prototype.slice.call((actionDialog||document).querySelectorAll('button')).filter(function(x){return !x.disabled&&x.offsetWidth>0&&x.offsetHeight>0;});
   var active=document.activeElement,header=document.querySelector('header'),main=document.getElementById('scrollMain');
   if(els.indexOf(active)<0){if(els.length)focusAndReveal(firstContentButton(contentButtons())||els[0],true);e.preventDefault();return;}
   var inHeader=!!(header&&header.contains(active)),inContent=!!(main&&main.contains(active));
   var direction=k===37?'left':k===38?'up':k===39?'right':'down';
 
-  /* The inline "Подробнее" link sits at the right edge of the description.
-     Prioritize the action row when pressing Down, rather than jumping to an
-     episode solely because its horizontal coordinate happens to be closer.
-     Pick the nearest *visible, enabled* action every time: "Связанные" may
-     appear asynchronously, and "Смотреть" can be disabled for empty titles. */
-  if(screenName==='release'&&inContent&&k===40&&active.id==='releaseDescriptionExpand'){
-   var actionRow=detail.querySelector('.release-title-actions'),nearest=null,bestDx=Infinity;
-   if(actionRow){
-    var linkRect=active.getBoundingClientRect(),linkCx=(linkRect.left+linkRect.right)/2;
-    for(var ai=0;ai<els.length;ai++){
-     var candidate=els[ai];if(!actionRow.contains(candidate))continue;
-     var candidateRect=candidate.getBoundingClientRect();
-     if(candidateRect.top<linkRect.bottom-2)continue;
-     var dx=Math.abs((candidateRect.left+candidateRect.right)/2-linkCx);
-     if(dx<bestDx){bestDx=dx;nearest=candidate;}
-    }
+   if(!actionDialog&&screenName==='release'&&inContent&&releaseButtonRoute(active,k,els)){
+    e.preventDefault();return;
    }
-   if(nearest){focusAndReveal(nearest);e.preventDefault();return;}
-  }
 
   if(!actionDialog&&inHeader){
    if(k===40){var resume=sectionReturnButton();if(resume)focusAndReveal(resume,true);e.preventDefault();return;}
@@ -2594,7 +2696,7 @@ function initSmartHubPreview(){
     function(error){logError('Smart Hub: служба',error);});
  }catch(e){logError('Smart Hub: служба',e);}
 }
- document.getElementById('latest').onclick=latest;document.getElementById('continueBtn').onclick=showContinue;document.getElementById('historyBtn').onclick=showHistory;document.getElementById('favoritesBtn').onclick=showFavorites;document.getElementById('accountBtn').onclick=showAccount;document.getElementById('syncStatusControl').onclick=triggerSyncStatus;document.addEventListener('keydown',key);document.addEventListener('keyup',function(e){if((e.keyCode===38||e.keyCode===40)&&navHoldKey===e.keyCode)stopNavHold();if(e.keyCode===13&&releaseCardOK(e))return;if(playing&&(e.keyCode===37||e.keyCode===39))finishSeekPreview();});document.addEventListener('blur',function(){cancelCardOK();stopNavHold();});
+ document.getElementById('latest').onclick=latest;document.getElementById('continueBtn').onclick=showContinue;document.getElementById('historyBtn').onclick=showHistory;document.getElementById('favoritesBtn').onclick=showFavorites;document.getElementById('accountBtn').onclick=showAccount;document.getElementById('syncStatusControl').onclick=triggerSyncStatus;document.addEventListener('keydown',key);document.addEventListener('keyup',function(e){if((e.keyCode===38||e.keyCode===40)&&navHoldKey===e.keyCode)finishNavHold(e);if(e.keyCode===13&&releaseCardOK(e))return;if(playing&&(e.keyCode===37||e.keyCode===39))finishSeekPreview();});document.addEventListener('blur',function(){cancelCardOK();stopNavHold();});
  document.addEventListener('visibilitychange',function(){
   if(document.hidden){setSamsungScreenSaver(true);}
   else{

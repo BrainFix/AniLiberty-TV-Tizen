@@ -17,8 +17,8 @@ sources={
     "sync-icons/receiving.svg", "sync-icons/sending.svg", "sync-icons/synced.svg",
     "sync-icons/waiting.svg",
 }
-if version!="1.0.9":
-    raise SystemExit("Неверная версия: ожидается 1.0.9")
+if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+    raise SystemExit("Неверный формат версии в config.xml")
 if xml.attrib.get("id")!="http://local.example/aniliberty7r4m9w":
     raise SystemExit("Неверный Widget ID")
 app=xml.find("{http://tizen.org/ns/widgets}application")
