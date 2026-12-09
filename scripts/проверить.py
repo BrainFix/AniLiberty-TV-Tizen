@@ -15,7 +15,7 @@ sources={
     "icon.png", "poster.png", "title-placeholder.png", "episode-placeholder.png",
     "sync-icons/error.svg", "sync-icons/guest.svg", "sync-icons/partial.svg",
     "sync-icons/receiving.svg", "sync-icons/sending.svg", "sync-icons/synced.svg",
-    "sync-icons/waiting.svg",
+    "sync-icons/waiting.svg", "registration-qr.png",
 }
 if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
     raise SystemExit("Неверный формат версии в config.xml")
@@ -37,9 +37,11 @@ with ZipFile(wgt) as archive:
     for s in (b"card-layout.css", b"card-layout.js", b'sync-icons/guest.svg'):
         if s not in html:
             raise SystemExit(f"Отсутствует подключение {s!r}")
-    for s in (b"STARTUP_MIN_DISPLAY_MS=4000;",b"setSamsungScreenSaver"):
+    for s in (b"function finishStartupSync",b"setSamsungScreenSaver",b"getCurrentStreamInfo",b"clearPlaybackError"):
         if s not in js:
             raise SystemExit(f"Неверная настройка: {s!r}")
+    if b"STARTUP_MIN_DISPLAY_MS" in js or b"startupSyncRevealTimer" in js:
+        raise SystemExit("Осталось искусственное ожидание стартовой заставки")
     for marker in (b"oledProtector", b"OLED_IDLE_MS", b"scheduleOledIdle"):
         if marker in html or marker in js or marker in archive.read("style.css"):
             raise SystemExit(f"Остался код встроенной заставки: {marker!r}")

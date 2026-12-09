@@ -3,6 +3,7 @@
  var grid=document.getElementById('grid'),detail=document.getElementById('detail');
  if(!grid||!detail)return;
  var scheduled=false;
+ var posterHeightFactor=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--alt-poster-height-factor'))||10/7;
 
  function sizeCards(selector,root,ratio,footerHeight){
   var cards=root.querySelectorAll(selector);
@@ -19,7 +20,7 @@
   if(!detail.hidden&&detail.querySelector('.episode-tile'))
    sizeCards('.episode-tile',detail,9/16,48);
   else if(!grid.hidden)
-   sizeCards('.title-card',grid,3/2,50);
+   sizeCards('.title-card',grid,posterHeightFactor,50);
  }
  function schedule(){
   if(scheduled)return;

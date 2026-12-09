@@ -1,3 +1,6 @@
+/* Poster frames: width:height = 7:10. Shared by CSS and both layout scripts. */
+:root { --alt-poster-height-factor: 1.4285714285714286; }
+
 #grid .title-card, .episode-tile {
   position: relative;
   display: block;
@@ -56,9 +59,9 @@
 .alt-hero-bg { position:absolute; top:-1.5rem; bottom:0; right:-2.5rem; width:78%; overflow:hidden; pointer-events:none; z-index:-1; }
 .alt-hero-bg img { width:100%; height:100%; object-fit:cover; object-position:center; opacity:.72; }
 .alt-hero-bg:after { content:''; position:absolute; top:0; left:0; right:0; bottom:0; background:linear-gradient(to right,#10131b 0%,rgba(16,19,27,.95) 20%,rgba(16,19,27,.55) 58%,rgba(16,19,27,.15) 100%),linear-gradient(to top,#10131b 0%,transparent 70%); }
-.alt-hero-poster { position:relative; align-self:flex-end; flex:0 0 15rem; width:15rem; height:22.5rem; overflow:hidden; border-radius:1rem; background:#191f2c; margin-right:2rem; }
+.alt-hero-poster { position:relative; align-self:flex-start; flex:0 0 15rem; width:15rem; height:21.428571rem; height:calc(15rem * var(--alt-poster-height-factor)); overflow:hidden; border-radius:1rem; background:#191f2c; margin-right:2rem; }
 .alt-hero-poster img.artwork-image { width:100%!important;height:100%!important;object-fit:cover!important;margin:0!important; }
-.alt-hero-info { min-width:0; flex:1; position:relative; display:flex; flex-direction:column; min-height:22.5rem; }
+.alt-hero-info { align-self:flex-start; min-width:0; flex:1; position:relative; display:flex; flex-direction:column; min-height:21.428571rem; min-height:calc(15rem * var(--alt-poster-height-factor)); }
 #detail .alt-hero h1 { font-size:2.65rem; line-height:1.12; margin:0 0 .6rem; overflow-wrap:break-word; }
 .alt-meta { font-size:1.22rem; color:#a4acbb; margin-bottom:.7rem; line-height:1.35; }
 #detail .alt-hero .release-description { margin:.6rem 0 .75rem; font-size:1.5rem; line-height:1.4; color:#f5f6fa; text-align:left; max-width:65rem; }
@@ -69,8 +72,8 @@
 .alt-hero .release-title-actions { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .alt-hero .release-title-actions button { width:100%; height:3.875rem; min-height:3.875rem; }
 @media(max-width:1366px){
- .alt-hero-info{min-height:16.5rem;}
- .alt-hero-poster{flex-basis:11rem;width:11rem;height:16.5rem;margin-right:1.25rem;}
+ .alt-hero-info{min-height:15.714286rem;min-height:calc(11rem * var(--alt-poster-height-factor));}
+ .alt-hero-poster{flex-basis:11rem;width:11rem;height:15.714286rem;height:calc(11rem * var(--alt-poster-height-factor));margin-right:1.25rem;}
  #detail .alt-hero h1{font-size:2.1rem;}
  #detail .alt-hero .release-description{font-size:1.2rem;}
  .alt-meta{font-size:1rem;}

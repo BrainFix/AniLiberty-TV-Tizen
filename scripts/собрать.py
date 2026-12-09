@@ -13,7 +13,7 @@ SOURCES=(
     "icon.png", "poster.png", "title-placeholder.png", "episode-placeholder.png",
     "sync-icons/error.svg", "sync-icons/guest.svg", "sync-icons/partial.svg",
     "sync-icons/receiving.svg", "sync-icons/sending.svg", "sync-icons/synced.svg",
-    "sync-icons/waiting.svg",
+    "sync-icons/waiting.svg", "registration-qr.png",
 )
 xml=ET.parse(ROOT/"config.xml").getroot()
 version=xml.attrib["version"]

@@ -57,18 +57,18 @@ header nav button.nav-current:focus { outline-color: #fff; outline-offset: 0.187
 #headerStatus { display: none; }
 #headerStatus.has-warning {
   display: flex;
-  flex: 0 1 38%;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: flex-end;
   justify-content: center;
   min-width: 0;
-  margin-left: 1.25rem;
+  margin-left: 1rem;
   color: #b6c3db;
   text-align: right;
 }
 #headerStatus #status {
   display: block;
-  max-height: 3.75em;
+  max-height: 1.25em;
   max-width: 100%;
   margin: 0;
   overflow: hidden;
@@ -76,7 +76,7 @@ header nav button.nav-current:focus { outline-color: #fff; outline-offset: 0.187
   font-size: 1rem;
   line-height: 1.25;
   text-overflow: ellipsis;
-  white-space: normal;
+  white-space: nowrap;
 }
 #headerStatus #syncIndicator { display: none !important; }
 #syncIndicator.ready { color: #b1e5c5; }
@@ -538,6 +538,17 @@ body.video-playing.overlay-visible #playerTop { display: block; }
   overflow-wrap: break-word;
   text-shadow: 0 0.125rem 0.3125rem #000;
 }
+#playerTop #playerQuality {
+  position: absolute;
+  top: 2.5rem;
+  right: 4.6875rem;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  font-weight: normal;
+  white-space: nowrap;
+  text-shadow: 0 0.125rem 0.3125rem #000;
+}
+#playerTop #playerQuality:not([hidden]) ~ #playingTitle { margin: 0 6rem; }
 /* Explicit balanced line endings are respected; long individual words still wrap safely. */
 #playerTop #playingTitle { white-space: pre-line; }
 #playerTop #playerTitleDivider {
@@ -628,7 +639,7 @@ body.video-playing.overlay-visible #playerbar { display: flex; }
 body.video-playing:not(.overlay-visible) #skipHint:not([hidden]) { display: none; }
 body.video-playing.overlay-visible #skipHint:not([hidden]) { display: block; }
 
-@media (max-width: 1250px) {
+@media (max-width: 1600px) {
   header { padding: 0.75rem 1.5625rem; }
   header strong { margin-right: 0.875rem; font-size: 1.625rem; }
   header nav button { padding: 0.5625rem 0.6875rem; font-size: 1.0625rem; }
@@ -696,7 +707,8 @@ body.video-playing.overlay-visible #skipHint:not([hidden]) { display: block; }
 
 
 /* Compact right-aligned sync label with the icon at the edge. */
-#syncStatusSlot { flex: 1 1 auto; min-width: 0; display: flex; justify-content: flex-end; margin-left: 1rem; }
+#syncStatusSlot { flex: 0 0 auto; min-width: 0; display: flex; justify-content: flex-end; margin-left: auto; }
+#headerStatus.has-warning + #syncStatusSlot { margin-left: .75rem; }
 #syncStatusControl {
  width: 100%; min-width: 0; display: flex; align-items: center; justify-content: flex-end;
  margin: 0; padding: 0; background: none; border: 0; border-radius: 0;
@@ -713,9 +725,13 @@ body.video-playing.overlay-visible #skipHint:not([hidden]) { display: block; }
 /* The icon is a self-contained local SVG image; no fallback to Tizen system glyph fonts. */
 .sync-glyph { display: block; flex: 0 0 1.65rem; width: 1.65rem; height: 1.65rem; object-fit: contain; vertical-align: middle; }
 #syncStatusIcon { margin-left: .6875rem; }
-/* Preserve old urgent notices without affecting sync label position. */
-#headerStatus.has-warning { position: fixed; top: 5.875rem; right: 2.5rem; width: 27rem; max-width: 45vw; flex: 0 0 auto;
- padding: .6rem .85rem; border-radius: .5rem; background: rgba(30,43,70,.94); z-index: 90; pointer-events: none; }
+/* Short, explicitly typed notices in the header, no separate background. */
+#headerStatus.has-warning { position: static; padding: 0; background: transparent; pointer-events: none; }
+.registration-guide { display: flex; align-items: center; max-width: 50rem; margin: 1.25rem 0; }
+.registration-guide img { display: block; flex: 0 0 11rem; width: 11rem; height: 11rem; margin-right: 1.25rem; image-rendering: pixelated; }
+.registration-copy { min-width: 0; }
+.registration-copy p { margin: 0 0 .45rem; font-size: 1.25rem; line-height: 1.35; }
+.registration-copy .registration-url { color: #eef2fa; overflow-wrap: break-word; word-break: break-word; }
 .account-layout { display: grid; grid-template-columns: minmax(0,50rem) minmax(22rem,1fr); gap: 3rem; align-items: start; }
 .account-left { min-width: 0; }
 .account-sync-details { min-width: 0; background: #1e283b; padding: 1.75rem 2rem; border-radius: .875rem; border: .125rem solid #394b68; }
@@ -726,8 +742,9 @@ body.video-playing.overlay-visible #skipHint:not([hidden]) { display: block; }
 .account-sync-label { color: #a9bad4; font-size: 1.125rem; }
 .account-sync-value { color: #edf2fc; font-size: 1.125rem; text-align: right; overflow-wrap: anywhere; }
 .account-left .app-version { color: #93a0b9; margin: 1.5rem 0 1rem; font-size: 1.0625rem; }
-@media (max-width: 1250px){
- #syncStatusSlot { margin-left: .5rem; }
+@media (max-width: 1600px){
+ #headerStatus.has-warning { margin-left: .5rem; }
+ #headerStatus.has-warning + #syncStatusSlot { margin-left: .5rem; }
  #syncStatusText { font-size: .9375rem; }
  .sync-glyph { flex-basis: 1.35rem; width: 1.35rem; height: 1.35rem; }
  #syncStatusIcon { margin-left: .4rem; }
