@@ -752,3 +752,4 @@ body.video-playing.overlay-visible #skipHint:not([hidden]) { display: block; }
  .account-sync-details { padding: 1.3rem; }
 }
 @media (max-width: 900px){ .account-layout { grid-template-columns: 1fr; } }
+#altReconnect{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);z-index:999;background:rgba(12,14,24,.92);color:white;padding:.8em 1.4em;font-size:1.65vw;border-radius:.6em;white-space:nowrap}

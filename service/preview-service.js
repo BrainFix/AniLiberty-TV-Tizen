@@ -5,7 +5,7 @@ var https = require('https');
 var SERVICE_MIN_UPDATE_MS = 10 * 60 * 1000;
 var STAMP_FILE = 'aniliberty-preview-timestamp.json';
 var CATALOG_PATH = '/api/v1/anime/releases/latest?limit=49';
-var HOSTS = ['api.anilibria.app', 'aniliberty.top'];
+var HOSTS = ['api.anilibria.app', 'aniliberty.top', 'anilibria.top'];
 var busy = false;
 
 function exit() {

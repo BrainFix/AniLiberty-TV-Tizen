@@ -26,7 +26,7 @@ if not re.fullmatch(r"[A-Za-z0-9]{10}",package_id):
 if app.get("id")!="anil7r4m9w.AniLibertyTV" or package_id!="anil7r4m9w":
     raise SystemExit("Несовпадение с публичным идентификатором")
 out=ROOT/f"AniLiberty-TV-{version}.wgt"
-with ZipFile(out,"w",compression=ZIP_DEFLATED,compresslevel=9) as archive:
+with ZipFile(out,"w",compression=ZIP_DEFLATED,compresslevel=6) as archive:
     for name in SOURCES:
         source=ROOT/name
         if not source.is_file():
@@ -35,5 +35,5 @@ with ZipFile(out,"w",compression=ZIP_DEFLATED,compresslevel=9) as archive:
         info.compress_type=ZIP_DEFLATED
         info.create_system=3
         info.external_attr=0o100644<<16
-        archive.writestr(info,source.read_bytes(),compress_type=ZIP_DEFLATED,compresslevel=9)
+        archive.writestr(info,source.read_bytes(),compress_type=ZIP_DEFLATED,compresslevel=6)
 print(f"Готово: {out}")
