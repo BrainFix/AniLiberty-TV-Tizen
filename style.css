@@ -362,6 +362,30 @@ main#scrollMain {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.episode-footer-with-duration .episode-number {
+  flex: 0 0 auto;
+}
+.episode-footer-with-duration .episode-watch {
+  flex: 1 1 auto;
+  margin: 0 0.4375rem;
+  text-align: center;
+}
+.episode-footer-with-duration .episode-duration {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 1600px) {
+  .episode-footer-with-duration .episode-watch { margin: 0 0.25rem; font-size: 0.9375rem; }
+  .episode-footer-with-duration .episode-duration { font-size: 0.9375rem; }
+}
+@media (max-width: 1400px) {
+  .episode-footer-with-duration .episode-number { font-size: 1.0625rem; }
+  .episode-footer-with-duration .episode-watch { font-size: 0.875rem; }
+}
 .episode-tile.episode-state-available { background: #263449; color: #e4eaf4; }
 .episode-tile.episode-state-progress { background: #24465c; color: #e5f6ff; }
 .episode-tile.episode-state-complete { background: #29483e; color: #e0f6e9; }
